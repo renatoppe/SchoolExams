@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Generator Studio</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-2: #f9fbff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ee;
+      --accent: #2563eb;
+      --accent-2: #dbeafe;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --error: #991b1b;
+      --error-bg: #fee2e2;
+      --warning-bg: #fef3c7;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 247, 251, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.15;
+    }
+
+    .title-wrap p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .conn-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .status-connected { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .status-offline { background: #eef2ff; color: #3730a3; }
+    .status-error { background: var(--error-bg); color: var(--error); border-color: #fecaca; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 14px 18px 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .content {
+      padding: 18px;
+      flex: 1;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(360px, 1.05fr) minmax(360px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: -4px 0 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e5eefc;
+      color: #1d4ed8;
+    }
+
+    .btn-soft {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .message {
+      margin-top: 12px;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.92rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .message.show { display: block; }
+    .message.success { background: var(--success-bg); color: var(--success); }
+    .message.error { background: var(--error-bg); color: var(--error); }
+    .message.warn { background: var(--warning-bg); color: #92400e; }
+
+    .preview {
+      background: var(--panel-2);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 180px;
+    }
+
+    .preview h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .section-block {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .section-block:first-child {
+      border-top: 0;
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .question-item {
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 180px;
+      overflow: auto;
+    }
+
+    .profile-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .profile-meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .disabled-box {
+      opacity: 0.65;
+      pointer-events: none;
+      border-style: dashed;
+    }
+
+    @media (max-width: 1100px) {
+      .topbar-inner, .split {
+        grid-template-columns: 1fr;
+      }
+      .conn-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .form-grid, .form-grid-3, .conn-grid {
+        grid-template-columns: 1fr;
+      }
+      .content, .tabs, .topbar { padding-left: 12px; padding-right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="title-wrap">
+          <h1>Test Generator Studio</h1>
+          <p>Teacher tool for generating tests, analyzing styles, and managing profiles.</p>
+        </div>
+        <div class="conn-grid">
+          <label>
+            Brain URL
+            <input id="brainUrl" type="text" placeholder="http://127.0.0.1:8000" />
+          </label>
+          <label>
+            API Key
+            <input id="brainApiKey" type="password" placeholder="API key" />
+          </label>
+          <button class="btn-soft" id="saveConnectionBtn">Save</button>
+          <button class="btn-secondary" id="checkConnectionBtn">Check</button>
+          <div id="connectionStatus" class="status-badge status-offline">Offline</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="generateTab">Generate Test</button>
+      <button class="tab-btn" data-tab="analyzeTab">Analyze Style</button>
+      <button class="tab-btn" data-tab="profilesTab">Profiles</button>
+      <button class="tab-btn" data-tab="sourcesTab">Sources</button>
+      <button class="tab-btn" data-tab="futureTab">Future Uploads</button>
+    </div>
+
+    <div class="content">
+      <section id="generateTab" class="tab-panel active">
+        <div class="split">
+          <div class="stack">
+            <div class="card">
+              <h2>Generator Setup</h2>
+              <div class="form-grid-3">
+                <label><span>School</span><input id="genSchoolName" value="Kornpitack" /></label>
+                <label><span>Subject</span><select id="genSubject"><option value="english">English</option><option value="math">Math</option><option value="science">Science</option></select></label>
+                <label><span>Grade</span><input id="genGrade" value="Grade 4" /></label>
+                <label><span>Level</span><input id="genLevel" value="beginner" /></label>
+                <label><span>Book Name</span><input id="genBookName" placeholder="Book 1" /></label>
+                <label><span>Unit / Chapter</span><input id="genUnit" placeholder="Unit 3" /></label>
+                <label class="full"><span>Topic</span><input id="genTopic" placeholder="family members" /></label>
+                <label><span>Profile Name</span><input id="genProfileName" value="kpt_grade4_default" /></label>
+                <label><span>Test Mode</span><select id="genTestMode"><option value="profile">profile</option><option value="profile_flexible">profile_flexible</option><option value="free">free</option></select></label>
+                <label><span>Difficulty</span><select id="genDifficulty"><option value="easy" selected>easy</option><option value="medium">medium</option><option value="hard">hard</option></select></label>
+                <label><span>Question Count</span><input id="genQuestionCount" type="number" min="1" max="50" value="10" /></label>
+                <label><span>Output Kind</span><select id="genOutputKind"><option value="test">test</option><option value="worksheet">worksheet</option><option value="review_sheet">review_sheet</option></select></label>
+                <label><span>Instruction Language</span><select id="genInstructionLanguage"><option value="english" selected>english</option><option value="bilingual">bilingual</option></select></label>
+                <label class="full"><span>Grammar Focus (comma-separated)</span><input id="genGrammarFocus" placeholder="this is, these are" /></label>
+                <label class="full"><span>Vocabulary Focus (comma-separated)</span><input id="genVocabularyFocus" placeholder="mother, father, sister, brother" /></label>
+                <label class="full"><span>Task Types (comma-separated)</span><input id="genTaskTypes" value="multiple_choice, fill_in_the_blank, matching" /></label>
+                <label class="full"><span>Source Text</span><textarea id="genSourceText" placeholder="Paste textbook summary, extracted content, or topic notes here."></textarea></label>
+              </div>
+              <div class="checkbox-row">
+                <label><input id="genPrintableMode" type="checkbox" checked /> Printable Mode</label>
+                <label><input id="genIncludeAnswerKey" type="checkbox" checked /> Include Answer Key</label>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="generateTestBtn">Generate Test</button>
+                <button class="btn-secondary" id="loadProfileIntoFormBtn">Load Profile Into Form</button>
+                <button class="btn-soft" id="clearGenerateFormBtn">Clear Form</button>
+              </div>
+              <div id="generateMessage" class="message"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h2>Generated Test Preview</h2>
+              <div class="actions">
+                <button class="btn-soft" id="copyJsonBtn">Copy JSON</button>
+                <button class="btn-soft" id="copyStudentBtn">Copy Student Version</button>
+                <button class="btn-soft" id="copyTeacherBtn">Copy Teacher Version</button>
+              </div>
+              <div id="generatedPreview" class="preview"><div class="muted">No generated test yet.</div></div>
+            </div>
+
+            <div class="card">
+              <h2>Raw JSON</h2>
+              <pre id="generatedJson">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analyzeTab" class="tab-panel">
+        <div class="split">
+          <div class="stack">
+            <div class="card">
+              <h2>Analyze Old Test Style</h2>
+              <div class="form-grid-3">
+                <label><span>School</span><input id="anSchoolName" value="Kornpitack" /></label>
+                <label><span>Subject</span><select id="anSubject"><option value="english">English</option><option value="math">Math</option></select></label>
+                <label><span>Grade</span><input id="anGrade" value="Grade 4" /></label>
+                <label><span>Book Name</span><input id="anBookName" placeholder="Book 1" /></label>
+                <label><span>Unit / Chapter</span><input id="anUnit" placeholder="Unit 3" /></label>
+                <label><span>Profile Name</span><input id="anProfileName" value="kpt_detected_weekly_test" /></label>
+                <label class="full"><span>Old Test Text</span><textarea id="anText" placeholder="Paste an old test here...">Section 1: Multiple choice (5)
+Section 2: Fill in the blank (5)
+Section 3: Matching (5)</textarea></label>
+              </div>
+              <div class="checkbox-row">
+                <label><input id="anAutoSave" type="checkbox" /> Auto Save</label>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="analyzeBtn">Analyze Style</button>
+                <button class="btn-secondary" id="analyzeSaveBtn">Analyze + Save</button>
+              </div>
+              <div id="analyzeMessage" class="message"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h2>Detected Sections</h2>
+              <div id="detectedSectionsPreview" class="preview"><div class="muted">No analysis yet.</div></div>
+            </div>
+            <div class="card">
+              <h2>Suggested Profile JSON</h2>
+              <pre id="suggestedProfileJson">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profilesTab" class="tab-panel">
+        <div class="split">
+          <div class="stack">
+            <div class="card">
+              <h2>Profiles</h2>
+              <div class="actions">
+                <button class="btn-primary" id="listProfilesBtn">List Profiles</button>
+                <button class="btn-secondary" id="refreshProfilesBtn">Refresh</button>
+                <button class="btn-soft" id="newProfileTemplateBtn">New Profile Template</button>
+              </div>
+              <div id="profilesMessage" class="message"></div>
+              <div id="profilesList" class="profile-list" style="margin-top: 12px;"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h2>Profile Editor</h2>
+              <div class="form-grid-3">
+                <label><span>Profile Name</span><input id="profProfileName" /></label>
+                <label><span>School</span><input id="profSchoolName" /></label>
+                <label><span>Subject</span><select id="profSubject"><option value="english">English</option><option value="math">Math</option></select></label>
+                <label><span>Book Name</span><input id="profBookName" /></label>
+                <label><span>Unit / Chapter</span><input id="profUnit" /></label>
+                <label><span>Instruction Language</span><select id="profInstructionLanguage"><option value="english">english</option><option value="bilingual">bilingual</option></select></label>
+                <label class="full"><span>Constraints (one per line)</span><textarea id="profConstraints"></textarea></label>
+                <label class="full"><span>Section Rules (JSON array)</span><textarea id="profSectionRules">[
+  { "type": "multiple_choice", "count": 5 },
+  { "type": "fill_in_the_blank", "count": 5 },
+  { "type": "matching", "count": 5 }
+]</textarea></label>
+              </div>
+              <div class="checkbox-row">
+                <label><input id="profPrintableMode" type="checkbox" checked /> Printable Mode</label>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="saveProfileBtn">Save Profile</button>
+                <button class="btn-soft" id="clearProfileEditorBtn">Clear Editor</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Profile JSON</h2>
+              <pre id="profileJsonPreview">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sourcesTab" class="tab-panel">
+        <div class="split">
+          <div class="stack">
+            <div class="card">
+              <h2>Sources</h2>
+              <p class="card-sub">Store and reuse textbook content, worksheet text, and topic material by school, subject, grade, book, and unit.</p>
+              <div class="form-grid-3">
+                <label><span>School</span><input id="srcSchoolName" value="Kornpitack" /></label>
+                <label><span>Subject</span><select id="srcSubject"><option value="english">English</option><option value="math">Math</option><option value="science">Science</option></select></label>
+                <label><span>Grade</span><input id="srcGrade" value="Grade 4" /></label>
+                <label><span>Book Name</span><input id="srcBookName" value="Book 1" /></label>
+                <label><span>Unit / Chapter</span><input id="srcUnit" value="Unit 3" /></label>
+                <label><span>Topic</span><input id="srcTopic" value="food and drinks" /></label>
+                <label class="full"><span>Title</span><input id="srcTitle" placeholder="Book 1 Unit 3 - pages 12-13" /></label>
+                <label class="full"><span>Tags (comma-separated)</span><input id="srcTags" placeholder="book, unit3, food, grammar" /></label>
+                <label class="full"><span>Notes</span><textarea id="srcNotes" placeholder="Main vocabulary and grammar from the unit."></textarea></label>
+                <label class="full"><span>Content Text</span><textarea id="srcContentText" placeholder="Paste textbook text, worksheet text, or summarized source material here."></textarea></label>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="saveSourceBtn">Save Text Source</button>
+                <button class="btn-soft" id="clearSourceFormBtn">Clear Form</button>
+              </div>
+              <div id="sourcesMessage" class="message"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h2>Sources Library</h2>
+              <div class="form-grid-3">
+                <label><span>School</span><input id="srcFilterSchoolName" value="Kornpitack" /></label>
+                <label><span>Subject</span><select id="srcFilterSubject"><option value="">Any</option><option value="english">English</option><option value="math">Math</option><option value="science">Science</option></select></label>
+                <label><span>Grade</span><input id="srcFilterGrade" value="Grade 4" /></label>
+                <label><span>Book Name</span><input id="srcFilterBookName" value="Book 1" /></label>
+                <label><span>Unit / Chapter</span><input id="srcFilterUnit" value="Unit 3" /></label>
+              </div>
+              <div class="actions">
+                <button class="btn-primary" id="listSourcesBtn">List Sources</button>
+                <button class="btn-secondary" id="refreshSourcesBtn">Refresh</button>
+              </div>
+              <div id="sourcesList" class="profile-list" style="margin-top: 12px;"></div>
+            </div>
+
+            <div class="card">
+              <h2>Selected Source JSON</h2>
+              <pre id="sourceJsonPreview">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="futureTab" class="tab-panel">
+        <div class="stack">
+          <div class="card">
+            <h2>Future Sources</h2>
+            <p class="card-sub">Future version: analyze books, old tests, images, and PDFs automatically.</p>
+            <div class="form-grid">
+              <div class="card disabled-box">
+                <h3>Image Upload</h3>
+                <p class="muted">Placeholder for book pages, test photos, and extracted text.</p>
+                <input type="file" disabled />
+              </div>
+              <div class="card disabled-box">
+                <h3>PDF Upload</h3>
+                <p class="muted">Placeholder for workbook units, test PDFs, and OCR pipeline.</p>
+                <input type="file" disabled />
+              </div>
+              <div class="card disabled-box">
+                <h3>OCR Preview</h3>
+                <p class="muted">Future extracted text and structure preview.</p>
+              </div>
+              <div class="card disabled-box">
+                <h3>Material Library</h3>
+                <p class="muted">Future linked materials by school, subject, grade, book, unit, and topic.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      capabilities: [],
+      lastGenerated: null,
+      lastAnalyze: null,
+      profiles: [],
+    };
+
+    const els = {
+      brainUrl: document.getElementById('brainUrl'),
+      brainApiKey: document.getElementById('brainApiKey'),
+      connectionStatus: document.getElementById('connectionStatus'),
+      generateMessage: document.getElementById('generateMessage'),
+      analyzeMessage: document.getElementById('analyzeMessage'),
+      profilesMessage: document.getElementById('profilesMessage'),
+      sourcesMessage: document.getElementById('sourcesMessage'),
+      generatedPreview: document.getElementById('generatedPreview'),
+      generatedJson: document.getElementById('generatedJson'),
+      detectedSectionsPreview: document.getElementById('detectedSectionsPreview'),
+      suggestedProfileJson: document.getElementById('suggestedProfileJson'),
+      profilesList: document.getElementById('profilesList'),
+      profileJsonPreview: document.getElementById('profileJsonPreview'),
+      sourceJsonPreview: document.getElementById('sourceJsonPreview'),
+    };
+
+    function showMessage(target, type, text) {
+      target.className = `message show ${type}`;
+      target.textContent = text;
+    }
+
+    function clearMessage(target) {
+      target.className = 'message';
+      target.textContent = '';
+    }
+
+    function setConnectionStatus(kind, text) {
+      els.connectionStatus.className = `status-badge ${kind}`;
+      els.connectionStatus.textContent = text;
+    }
+
+    function getConfig() {
+      return {
+        brainUrl: els.brainUrl.value.trim().replace(/\/$/, ''),
+        apiKey: els.brainApiKey.value.trim(),
+      };
+    }
+
+    function saveConnection() {
+      localStorage.setItem('tg_brain_url', els.brainUrl.value.trim());
+      localStorage.setItem('tg_brain_api_key', els.brainApiKey.value.trim());
+      setConnectionStatus('status-offline', 'Saved');
+      setTimeout(() => setConnectionStatus('status-offline', 'Offline'), 900);
+    }
+
+    function loadConnection() {
+      els.brainUrl.value = localStorage.getItem('tg_brain_url') || 'http://127.0.0.1:8000';
+      els.brainApiKey.value = localStorage.getItem('tg_brain_api_key') || '';
+    }
+
+    async function apiGet(path) {
+      const { brainUrl, apiKey } = getConfig();
+      const res = await fetch(`${brainUrl}${path}`, {
+        headers: { 'X-API-Key': apiKey }
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { ok: false, detail: text || 'Invalid JSON response' }; }
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function runCapability(name, payload) {
+      const { brainUrl, apiKey } = getConfig();
+      const res = await fetch(`${brainUrl}/capability/run`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': apiKey,
+        },
+        body: JSON.stringify({ name, payload }),
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { ok: false, detail: text || 'Invalid JSON response' }; }
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function checkConnection() {
+      clearMessage(els.generateMessage);
+      try {
+        const data = await apiGet('/capabilities');
+        state.capabilities = data.items || [];
+        const needed = ['test_generator', 'test_profile_manager', 'test_style_analyzer'];
+        const missing = needed.filter(x => !state.capabilities.includes(x));
+        if (missing.length) {
+          setConnectionStatus('status-error', 'Missing Caps');
+          showMessage(els.generateMessage, 'warn', `Connected, but missing capabilities: ${missing.join(', ')}`);
+        } else {
+          setConnectionStatus('status-connected', 'Connected');
+          showMessage(els.generateMessage, 'success', `Connected. Capabilities found: ${needed.join(', ')}`);
+        }
+      } catch (err) {
+        setConnectionStatus('status-error', 'Error');
+        showMessage(els.generateMessage, 'error', String(err.message || err));
+      }
+    }
+
+    function parseCommaList(value) {
+      return value.split(',').map(v => v.trim()).filter(Boolean);
+    }
+
+    function renderGenerated(result) {
+      if (!result) {
+        els.generatedPreview.innerHTML = '<div class="muted">No generated test yet.</div>';
+        els.generatedJson.textContent = '{}';
+        return;
+      }
+
+      const sectionsHtml = (result.sections || []).map(section => {
+        const itemsHtml = (section.items || []).map(item => {
+          const optionsHtml = Array.isArray(item.options) && item.options.length
+            ? `<div class="muted">Options: ${item.options.join(' | ')}</div>`
+            : '';
+          return `<div class="question-item"><strong>${item.number}.</strong> ${escapeHtml(item.question || '')}${optionsHtml}</div>`;
+        }).join('');
+
+        return `
+          <div class="section-block">
+            <h4>${escapeHtml(section.type || 'section')}</h4>
+            <div class="muted">${escapeHtml(section.instructions || '')}</div>
+            <div style="margin-top:10px;">${itemsHtml || '<div class="muted">No items.</div>'}</div>
+          </div>
+        `;
+      }).join('');
+
+      const answerKeyHtml = (result.answer_key || []).map(a => `<div class="question-item"><strong>${a.number}.</strong> ${escapeHtml(typeof a.answer === 'string' ? a.answer : JSON.stringify(a.answer))}</div>`).join('');
+      const notesHtml = (result.teacher_notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join('');
+
+      els.generatedPreview.innerHTML = `
+        <div>
+          <h4>${escapeHtml(result.title || 'Untitled')}</h4>
+          <div class="muted">${escapeHtml(result.school_name || '')} ${result.profile_name ? '• ' + escapeHtml(result.profile_name) : ''}</div>
+        </div>
+        <div class="section-block">
+          ${sectionsHtml || '<div class="muted">No sections.</div>'}
+        </div>
+        <div class="section-block">
+          <h4>Answer Key</h4>
+          ${answerKeyHtml || '<div class="muted">No answer key.</div>'}
+        </div>
+        <div class="section-block">
+          <h4>Teacher Notes</h4>
+          ${notesHtml ? `<ul>${notesHtml}</ul>` : '<div class="muted">No notes.</div>'}
+        </div>
+      `;
+      els.generatedJson.textContent = JSON.stringify(result, null, 2);
+    }
+
+    function renderDetected(analyzed) {
+      if (!analyzed) {
+        els.detectedSectionsPreview.innerHTML = '<div class="muted">No analysis yet.</div>';
+        els.suggestedProfileJson.textContent = '{}';
+        return;
+      }
+
+      const detected = analyzed.detected_sections || {};
+      const rows = Object.entries(detected).map(([k, v]) => `<div class="question-item"><strong>${escapeHtml(k)}</strong>: ${escapeHtml(String(v))}</div>`).join('');
+      els.detectedSectionsPreview.innerHTML = rows || '<div class="muted">No sections detected.</div>';
+      els.suggestedProfileJson.textContent = JSON.stringify(analyzed.suggested_profile || {}, null, 2);
+    }
+
+    function renderSources(sources) {
+      const list = document.getElementById('sourcesList');
+      list.innerHTML = '';
+      if (!sources || !sources.length) {
+        list.innerHTML = '<div class="muted">No sources loaded.</div>';
+        return;
+      }
+
+      sources.forEach(source => {
+        const card = document.createElement('div');
+        card.className = 'profile-card';
+        const tags = Array.isArray(source.tags) ? source.tags : [];
+        const preview = (source.content_text || '').slice(0, 180);
+        card.innerHTML = `
+          <div class="profile-head">
+            <div>
+              <strong>${escapeHtml(source.title || 'Untitled source')}</strong>
+              <div class="profile-meta">${escapeHtml(source.school_name || '')}${source.subject ? ' • ' + escapeHtml(source.subject) : ''}${source.grade ? ' • ' + escapeHtml(source.grade) : ''}</div>
+            </div>
+          </div>
+          <div class="muted">${escapeHtml(source.book_name || '')}${source.unit ? ' • ' + escapeHtml(source.unit) : ''}${source.topic ? ' • ' + escapeHtml(source.topic) : ''}</div>
+          <div class="chips">${tags.map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</div>
+          <div class="muted" style="margin-top: 8px;">${escapeHtml(preview)}${(source.content_text || '').length > 180 ? '…' : ''}</div>
+          <div class="actions">
+            <button class="btn-soft view-source-btn">View Full</button>
+            <button class="btn-secondary use-source-btn">Use in Generator</button>
+            <button class="btn-danger delete-source-btn">Delete</button>
+          </div>
+        `;
+
+        card.querySelector('.view-source-btn').addEventListener('click', () => {
+          els.sourceJsonPreview.textContent = JSON.stringify(source, null, 2);
+        });
+        card.querySelector('.use-source-btn').addEventListener('click', () => useSourceInGenerator(source));
+        card.querySelector('.delete-source-btn').addEventListener('click', async () => {
+          if (!confirm(`Delete source ${source.title || source.id}?`)) return;
+          try {
+            const data = await runCapability('test_source_manager', {
+              action: 'delete_source',
+              source_id: source.id,
+            });
+            if (!data.ok) throw new Error(data.detail || 'Delete failed');
+            showMessage(els.sourcesMessage, 'success', `Deleted source: ${source.title || source.id}`);
+            await listSources();
+          } catch (err) {
+            showMessage(els.sourcesMessage, 'error', String(err.message || err));
+          }
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    function useSourceInGenerator(source) {
+      document.getElementById('genSchoolName').value = source.school_name || '';
+      if (source.subject) document.getElementById('genSubject').value = source.subject;
+      document.getElementById('genGrade').value = source.grade || '';
+      document.getElementById('genBookName').value = source.book_name || '';
+      document.getElementById('genUnit').value = source.unit || '';
+      document.getElementById('genTopic').value = source.topic || '';
+      document.getElementById('genSourceText').value = source.content_text || '';
+      activateTab('generateTab');
+      showMessage(els.generateMessage, 'success', `Loaded source into generator: ${source.title || source.id}`);
+    }
+
+    function renderProfiles(profiles) {
+      els.profilesList.innerHTML = '';
+      if (!profiles || !profiles.length) {
+        els.profilesList.innerHTML = '<div class="muted">No profiles loaded.</div>';
+        return;
+      }
+
+      profiles.forEach(profile => {
+        const card = document.createElement('div');
+        card.className = 'profile-card';
+        const rules = Array.isArray(profile.section_rules) ? profile.section_rules : [];
+        const constraints = Array.isArray(profile.constraints) ? profile.constraints : [];
+        card.innerHTML = `
+          <div class="profile-head">
+            <div>
+              <strong>${escapeHtml(profile.profile_name || 'Unnamed profile')}</strong>
+              <div class="profile-meta">${escapeHtml(profile.school_name || '')}${profile.subject ? ' • ' + escapeHtml(profile.subject) : ''}${profile.unit ? ' • ' + escapeHtml(profile.unit) : ''}</div>
+            </div>
+            <div class="chips">
+              <span class="chip">${escapeHtml(profile.instruction_language || 'english')}</span>
+              <span class="chip">${profile.printable_mode ? 'printable' : 'not printable'}</span>
+            </div>
+          </div>
+          <div class="muted">${escapeHtml(profile.description || '')}</div>
+          <div class="chips">${rules.map(r => `<span class="chip">${escapeHtml(r.type)}: ${escapeHtml(String(r.count))}</span>`).join('')}</div>
+          <div class="muted" style="margin-top: 8px;">${constraints.length ? constraints.map(escapeHtml).join(' • ') : 'No constraints'}</div>
+          <div class="actions">
+            <button class="btn-secondary use-profile-btn">Use in Generator</button>
+            <button class="btn-soft view-json-btn">View JSON</button>
+            <button class="btn-danger delete-profile-btn">Delete</button>
+          </div>
+        `;
+
+        card.querySelector('.use-profile-btn').addEventListener('click', () => useProfileInGenerator(profile));
+        card.querySelector('.view-json-btn').addEventListener('click', () => {
+          els.profileJsonPreview.textContent = JSON.stringify(profile, null, 2);
+          fillProfileEditor(profile);
+        });
+        card.querySelector('.delete-profile-btn').addEventListener('click', async () => {
+          if (!confirm(`Delete profile ${profile.profile_name}?`)) return;
+          try {
+            const data = await runCapability('test_profile_manager', {
+              action: 'delete_profile',
+              profile_name: profile.profile_name,
+            });
+            if (!data.ok) throw new Error(data.detail || 'Delete failed');
+            showMessage(els.profilesMessage, 'success', `Deleted profile: ${profile.profile_name}`);
+            await listProfiles();
+          } catch (err) {
+            showMessage(els.profilesMessage, 'error', String(err.message || err));
+          }
+        });
+
+        els.profilesList.appendChild(card);
+      });
+    }
+
+    function fillProfileEditor(profile = {}) {
+      document.getElementById('profProfileName').value = profile.profile_name || '';
+      document.getElementById('profSchoolName').value = profile.school_name || '';
+      document.getElementById('profSubject').value = profile.subject || 'english';
+      document.getElementById('profBookName').value = profile.book_name || '';
+      document.getElementById('profUnit').value = profile.unit || '';
+      document.getElementById('profInstructionLanguage').value = profile.instruction_language || 'english';
+      document.getElementById('profPrintableMode').checked = Boolean(profile.printable_mode ?? true);
+      document.getElementById('profConstraints').value = Array.isArray(profile.constraints) ? profile.constraints.join('\n') : '';
+      document.getElementById('profSectionRules').value = JSON.stringify(profile.section_rules || [], null, 2);
+      els.profileJsonPreview.textContent = JSON.stringify(profile, null, 2);
+    }
+
+    function clearProfileEditor() {
+      fillProfileEditor({ printable_mode: true, section_rules: [] });
+      document.getElementById('profSectionRules').value = '[\n  { "type": "multiple_choice", "count": 5 },\n  { "type": "fill_in_the_blank", "count": 5 },\n  { "type": "matching", "count": 5 }\n]';
+    }
+
+    function useProfileInGenerator(profile) {
+      document.getElementById('genSchoolName').value = profile.school_name || '';
+      document.getElementById('genSubject').value = profile.subject || 'english';
+      document.getElementById('genBookName').value = profile.book_name || '';
+      document.getElementById('genUnit').value = profile.unit || '';
+      document.getElementById('genProfileName').value = profile.profile_name || '';
+      document.getElementById('genInstructionLanguage').value = profile.instruction_language || 'english';
+      document.getElementById('genPrintableMode').checked = Boolean(profile.printable_mode ?? true);
+      activateTab('generateTab');
+      showMessage(els.generateMessage, 'success', `Loaded profile into generator: ${profile.profile_name}`);
+    }
+
+    async function generateTest() {
+      clearMessage(els.generateMessage);
+      try {
+        const payload = {
+          school_name: document.getElementById('genSchoolName').value.trim(),
+          subject: document.getElementById('genSubject').value,
+          grade: document.getElementById('genGrade').value.trim(),
+          level: document.getElementById('genLevel').value.trim(),
+          book_name: document.getElementById('genBookName').value.trim(),
+          unit: document.getElementById('genUnit').value.trim(),
+          topic: document.getElementById('genTopic').value.trim(),
+          profile_name: document.getElementById('genProfileName').value.trim(),
+          test_mode: document.getElementById('genTestMode').value,
+          difficulty: document.getElementById('genDifficulty').value,
+          question_count: Number(document.getElementById('genQuestionCount').value || 10),
+          output_kind: document.getElementById('genOutputKind').value,
+          instruction_language: document.getElementById('genInstructionLanguage').value,
+          printable_mode: document.getElementById('genPrintableMode').checked,
+          include_answer_key: document.getElementById('genIncludeAnswerKey').checked,
+          grammar_focus: parseCommaList(document.getElementById('genGrammarFocus').value),
+          vocabulary_focus: parseCommaList(document.getElementById('genVocabularyFocus').value),
+          task_types: parseCommaList(document.getElementById('genTaskTypes').value),
+          source_text: document.getElementById('genSourceText').value,
+        };
+
+        if (!payload.topic) throw new Error('Topic is required');
+        if (!payload.task_types.length) throw new Error('At least one task type is required');
+
+        const data = await runCapability('test_generator', payload);
+        if (!data.ok) throw new Error(data.detail || 'Generation failed');
+        state.lastGenerated = data.result;
+        renderGenerated(data.result);
+        showMessage(els.generateMessage, 'success', 'Test generated successfully.');
+      } catch (err) {
+        showMessage(els.generateMessage, 'error', String(err.message || err));
+      }
+    }
+
+    async function analyzeStyle(autoSave) {
+      clearMessage(els.analyzeMessage);
+      try {
+        const payload = {
+          text: document.getElementById('anText').value,
+          school_name: document.getElementById('anSchoolName').value.trim(),
+          subject: document.getElementById('anSubject').value,
+          grade: document.getElementById('anGrade').value.trim(),
+          book_name: document.getElementById('anBookName').value.trim(),
+          unit: document.getElementById('anUnit').value.trim(),
+          profile_name: document.getElementById('anProfileName').value.trim(),
+          auto_save: autoSave,
+        };
+        if (!payload.text.trim()) throw new Error('Old test text is required');
+        if (autoSave && !payload.profile_name) throw new Error('Profile name is required for auto-save');
+
+        const data = await runCapability('test_style_analyzer', payload);
+        if (!data.ok) throw new Error(data.detail || 'Analyze failed');
+        state.lastAnalyze = data;
+        renderDetected(data);
+        showMessage(els.analyzeMessage, 'success', autoSave ? 'Style analyzed and saved.' : 'Style analyzed successfully.');
+        if (autoSave) await listProfiles();
+      } catch (err) {
+        showMessage(els.analyzeMessage, 'error', String(err.message || err));
+      }
+    }
+
+    async function listSources() {
+      clearMessage(els.sourcesMessage);
+      try {
+        const filters = {
+          school_name: document.getElementById('srcFilterSchoolName').value.trim(),
+          subject: document.getElementById('srcFilterSubject').value,
+          grade: document.getElementById('srcFilterGrade').value.trim(),
+          book_name: document.getElementById('srcFilterBookName').value.trim(),
+          unit: document.getElementById('srcFilterUnit').value.trim(),
+        };
+        Object.keys(filters).forEach(k => { if (!filters[k]) delete filters[k]; });
+        const data = await runCapability('test_source_manager', { action: 'list_sources', filters });
+        if (!data.ok) throw new Error(data.detail || 'List sources failed');
+        renderSources(data.sources || []);
+        showMessage(els.sourcesMessage, 'success', `Loaded ${(data.sources || []).length} sources.`);
+      } catch (err) {
+        showMessage(els.sourcesMessage, 'error', String(err.message || err));
+      }
+    }
+
+    async function saveSource() {
+      clearMessage(els.sourcesMessage);
+      try {
+        const source = {
+          school_name: document.getElementById('srcSchoolName').value.trim(),
+          subject: document.getElementById('srcSubject').value,
+          grade: document.getElementById('srcGrade').value.trim(),
+          book_name: document.getElementById('srcBookName').value.trim(),
+          unit: document.getElementById('srcUnit').value.trim(),
+          topic: document.getElementById('srcTopic').value.trim(),
+          title: document.getElementById('srcTitle').value.trim(),
+          notes: document.getElementById('srcNotes').value.trim(),
+          tags: parseCommaList(document.getElementById('srcTags').value),
+          content_text: document.getElementById('srcContentText').value,
+        };
+        if (!source.title) throw new Error('Title is required');
+        if (!source.content_text.trim()) throw new Error('Content text is required');
+        const data = await runCapability('test_source_manager', { action: 'save_text_source', source });
+        if (!data.ok) throw new Error(data.detail || 'Save source failed');
+        els.sourceJsonPreview.textContent = JSON.stringify(data.source || source, null, 2);
+        showMessage(els.sourcesMessage, 'success', `Saved source: ${source.title}`);
+        await listSources();
+      } catch (err) {
+        showMessage(els.sourcesMessage, 'error', String(err.message || err));
+      }
+    }
+
+    function clearSourceForm() {
+      document.getElementById('srcSchoolName').value = 'Kornpitack';
+      document.getElementById('srcSubject').value = 'english';
+      document.getElementById('srcGrade').value = 'Grade 4';
+      document.getElementById('srcBookName').value = 'Book 1';
+      document.getElementById('srcUnit').value = 'Unit 3';
+      document.getElementById('srcTopic').value = 'food and drinks';
+      document.getElementById('srcTitle').value = '';
+      document.getElementById('srcTags').value = '';
+      document.getElementById('srcNotes').value = '';
+      document.getElementById('srcContentText').value = '';
+      clearMessage(els.sourcesMessage);
+    }
+
+    async function listProfiles() {
+      clearMessage(els.profilesMessage);
+      try {
+        const data = await runCapability('test_profile_manager', { action: 'list_profiles' });
+        if (!data.ok) throw new Error(data.detail || 'List profiles failed');
+        state.profiles = data.profiles || [];
+        renderProfiles(state.profiles);
+        showMessage(els.profilesMessage, 'success', `Loaded ${data.count || state.profiles.length} profiles.`);
+      } catch (err) {
+        showMessage(els.profilesMessage, 'error', String(err.message || err));
+      }
+    }
+
+    async function loadProfileIntoForm() {
+      const profileName = document.getElementById('genProfileName').value.trim();
+      if (!profileName) {
+        showMessage(els.generateMessage, 'error', 'Profile name is required to load a profile.');
+        return;
+      }
+      try {
+        const data = await runCapability('test_profile_manager', {
+          action: 'get_profile',
+          profile_name: profileName,
+        });
+        if (!data.ok) throw new Error(data.detail || 'Profile not found');
+        useProfileInGenerator(data.profile);
+      } catch (err) {
+        showMessage(els.generateMessage, 'error', String(err.message || err));
+      }
+    }
+
+    async function saveProfileFromEditor() {
+      clearMessage(els.profilesMessage);
+      try {
+        const sectionRules = JSON.parse(document.getElementById('profSectionRules').value || '[]');
+        const profile = {
+          profile_name: document.getElementById('profProfileName').value.trim(),
+          school_name: document.getElementById('profSchoolName').value.trim(),
+          subject: document.getElementById('profSubject').value,
+          book_name: document.getElementById('profBookName').value.trim(),
+          unit: document.getElementById('profUnit').value.trim(),
+          instruction_language: document.getElementById('profInstructionLanguage').value,
+          printable_mode: document.getElementById('profPrintableMode').checked,
+          constraints: document.getElementById('profConstraints').value.split('\n').map(v => v.trim()).filter(Boolean),
+          section_rules: sectionRules,
+        };
+
+        if (!profile.profile_name) throw new Error('profile_name is required');
+
+        const data = await runCapability('test_profile_manager', {
+          action: 'save_profile',
+          profile,
+        });
+        if (!data.ok) throw new Error(data.detail || 'Save failed');
+        els.profileJsonPreview.textContent = JSON.stringify(data.profile, null, 2);
+        showMessage(els.profilesMessage, 'success', `Saved profile: ${data.saved}`);
+        await listProfiles();
+      } catch (err) {
+        showMessage(els.profilesMessage, 'error', String(err.message || err));
+      }
+    }
+
+    function clearGenerateForm() {
+      document.getElementById('genSchoolName').value = 'Kornpitack';
+      document.getElementById('genSubject').value = 'english';
+      document.getElementById('genGrade').value = 'Grade 4';
+      document.getElementById('genLevel').value = 'beginner';
+      document.getElementById('genBookName').value = '';
+      document.getElementById('genUnit').value = '';
+      document.getElementById('genTopic').value = '';
+      document.getElementById('genProfileName').value = 'kpt_grade4_default';
+      document.getElementById('genTestMode').value = 'profile';
+      document.getElementById('genDifficulty').value = 'easy';
+      document.getElementById('genQuestionCount').value = '10';
+      document.getElementById('genOutputKind').value = 'test';
+      document.getElementById('genInstructionLanguage').value = 'english';
+      document.getElementById('genGrammarFocus').value = '';
+      document.getElementById('genVocabularyFocus').value = '';
+      document.getElementById('genTaskTypes').value = 'multiple_choice, fill_in_the_blank, matching';
+      document.getElementById('genSourceText').value = '';
+      document.getElementById('genPrintableMode').checked = true;
+      document.getElementById('genIncludeAnswerKey').checked = true;
+      clearMessage(els.generateMessage);
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === tabId));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function copyText(text) {
+      await navigator.clipboard.writeText(text);
+    }
+
+    function buildStudentVersion(result) {
+      if (!result) return '';
+      let out = `${result.title || 'Test'}\n\n`;
+      for (const section of (result.sections || [])) {
+        out += `${section.type}\n${section.instructions || ''}\n`;
+        for (const item of (section.items || [])) {
+          out += `${item.number}. ${item.question}\n`;
+          if (Array.isArray(item.options) && item.options.length) {
+            out += `   ${item.options.join(' | ')}\n`;
+          }
+        }
+        out += '\n';
+      }
+      return out.trim();
+    }
+
+    function buildTeacherVersion(result) {
+      if (!result) return '';
+      let out = buildStudentVersion(result) + '\n\nAnswer Key\n';
+      for (const a of (result.answer_key || [])) {
+        out += `${a.number}. ${typeof a.answer === 'string' ? a.answer : JSON.stringify(a.answer)}\n`;
+      }
+      if (Array.isArray(result.teacher_notes) && result.teacher_notes.length) {
+        out += '\nTeacher Notes\n';
+        result.teacher_notes.forEach(note => { out += `- ${note}\n`; });
+      }
+      return out.trim();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+    });
+
+    document.getElementById('saveConnectionBtn').addEventListener('click', saveConnection);
+    document.getElementById('checkConnectionBtn').addEventListener('click', checkConnection);
+    document.getElementById('generateTestBtn').addEventListener('click', generateTest);
+    document.getElementById('loadProfileIntoFormBtn').addEventListener('click', loadProfileIntoForm);
+    document.getElementById('clearGenerateFormBtn').addEventListener('click', clearGenerateForm);
+    document.getElementById('analyzeBtn').addEventListener('click', () => analyzeStyle(false));
+    document.getElementById('analyzeSaveBtn').addEventListener('click', () => analyzeStyle(true));
+    document.getElementById('listProfilesBtn').addEventListener('click', listProfiles);
+    document.getElementById('refreshProfilesBtn').addEventListener('click', listProfiles);
+    document.getElementById('saveProfileBtn').addEventListener('click', saveProfileFromEditor);
+    document.getElementById('clearProfileEditorBtn').addEventListener('click', clearProfileEditor);
+    document.getElementById('listSourcesBtn').addEventListener('click', listSources);
+    document.getElementById('refreshSourcesBtn').addEventListener('click', listSources);
+    document.getElementById('saveSourceBtn').addEventListener('click', saveSource);
+    document.getElementById('clearSourceFormBtn').addEventListener('click', clearSourceForm);
+
+    document.getElementById('newProfileTemplateBtn').addEventListener('click', () => {
+      fillProfileEditor({
+        profile_name: '',
+        school_name: 'Kornpitack',
+        subject: 'english',
+        instruction_language: 'english',
+        printable_mode: true,
+        constraints: ['Use a standard school test format.'],
+        section_rules: [
+          { type: 'multiple_choice', count: 5 },
+          { type: 'fill_in_the_blank', count: 5 },
+          { type: 'matching', count: 5 },
+        ],
+      });
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      if (!state.lastGenerated) return;
+      await copyText(JSON.stringify(state.lastGenerated, null, 2));
+      showMessage(els.generateMessage, 'success', 'Raw JSON copied.');
+    });
+
+    document.getElementById('copyStudentBtn').addEventListener('click', async () => {
+      if (!state.lastGenerated) return;
+      await copyText(buildStudentVersion(state.lastGenerated));
+      showMessage(els.generateMessage, 'success', 'Student version copied.');
+    });
+
+    document.getElementById('copyTeacherBtn').addEventListener('click', async () => {
+      if (!state.lastGenerated) return;
+      await copyText(buildTeacherVersion(state.lastGenerated));
+      showMessage(els.generateMessage, 'success', 'Teacher version copied.');
+    });
+
+    loadConnection();
+    clearGenerateForm();
+    clearProfileEditor();
+    clearSourceForm();
+    renderGenerated(null);
+    renderDetected(null);
+    listProfiles().catch(() => {});
+    listSources().catch(() => {});
+  </script>
+</body>
+</html>
